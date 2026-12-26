@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>EXAM MASTER</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;font-family:Arial;background:#f2f5fb;color:#172033}
+
+header{background:#102b55;color:white;padding:20px;text-align:center}
+
+header h1{margin:0;color:#ffc928}
+
+.container{max-width:850px;margin:auto;padding:18px}
+
+.card{background:white;padding:20px;border-radius:14px;margin:14px 0;box-shadow:0 3px 12px #0001}
+
+button,select,input{padding:12px;border-radius:8px;border:1px solid #ddd;font-size:15px}
+
+button{background:#1557ae;color:white;border:0;cursor:pointer;margin:5px}
+
+button:disabled{opacity:.5}
+
+input,select{width:100%;margin:8px 0}
+
+.hidden{display:none}
+
+.option{display:block;background:#eef3fb;padding:13px;border-radius:8px;margin:9px 0;cursor:pointer}
+
+.option.selected{background:#cce0ff;border:2px solid #1557ae}
+
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+
+.grid button{margin:0}
+
+.correct{background:#d5f5df;padding:10px;border-radius:8px}
+
+.wrong{background:#ffe0e0;padding:10px;border-radius:8px}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>EXAM MASTER</h1>
+
+<p>Your Success, Our Mission</p>
+
+</header>
+
+<div class="container">
+
+<section id="login" class="card">
+
+<h2>Student Login</h2>
+
+<input id="studentName" placeholder="Enter Your Name">
+
+<input id="studentEmail" type="email" placeholder="Enter Email">
+
+<button onclick="login()">Login / Register</button>
+
+<p id="loginMsg"></p>
+
+</section>
+
+<section id="dashboard" class="hidden">
+
+<div class="card">
+
+<h2 id="welcome"></h2>
+
+<h3>Select Your Examination</h3>
+
+<select id="exam">
+
+<option>Gujarat Police Constable</option>
+
+<option>Gujarat PSI</option>
+
+<option>Gujarat Talati</option>
+
+<option>GSSSB Junior Clerk</option>
+
+<option>GPSC</option>
+
+</select>
+
+</div>
+
+<div class="card">
+
+<h2>Mock Tests</h2>
+
+<p>Free Mock Test: Available</p>
+
+<button onclick="startTest()">Start Free Mock Test</button>
+
+</div>
+
+<div class="card">
+
+<h2>My Tests</h2>
+
+<div id="history">No tests attempted yet.</div>
+
+</div>
+
+<div class="card">
+
+<button onclick="showAdmin()">Admin Panel</button>
+
+<button onclick="logout()">Logout</button>
+
+</div>
+
+</section>
+
+<section id="test" class="hidden">
+
+<div class="card">
+
+<div class="top">
+
+<strong id="testTitle">EXAM MASTER CBT</strong>
+
+<strong id="timer">10:00</strong>
+
+</div>
+
+<p id="progress"></p>
+
+<div class="grid" id="palette"></div>
+
+</div>
+
+<div class="card">
+
+<h3 id="question"></h3>
+
+<div id="options"></div>
+
+<button onclick="previous()">Previous</button>
+
+<button onclick="next()">Next</button>
+
+<button onclick="review()">Mark for Review</button>
+
+<button onclick="submitTest()">Submit Test</button>
+
+</div>
+
+</section>
+
+<section id="result" class="hidden">
+
+<div class="card">
+
+<h2>Examination Result</h2>
+
+<h1 id="score"></h1>
+
+<div id="resultDetails"></div>
+
+<button onclick="showSolutions()">View Detailed Solutions</button>
+
+<button onclick="home()">Dashboard</button>
+
+</div>
+
+<div id="solutions"></div>
+
+</section>
+
+<section id="admin" class="hidden">
+
+<div class="card">
+
+<h2>Admin Panel</h2>
+
+<p>Demo Admin Panel – Local Version</p>
+
+<h3>Add New Question</h3>
+
+<input id="newQuestion" placeholder="Enter Question">
+
+<input id="optA" placeholder="Option A">
+
+<input id="optB" placeholder="Option B">
+
+<input id="optC" placeholder="Option C">
+
+<input id="optD" placeholder="Option D">
+
+<select id="answer">
+
+<option value="0">Correct Answer A</option>
+
+<option value="1">Correct Answer B</option>
+
+<option value="2">Correct Answer C</option>
+
+<option value="3">Correct Answer D</option>
+
+</select>
+
+<input id="explanation" placeholder="Gujarati Explanation">
+
+<button onclick="addQuestion()">Add Question</button>
+
+<button onclick="home()">Dashboard</button>
+
+</div>
+
+</section>
+
+</div>
+
+<script>
+
+const defaultQuestions = [
+
+{
+
+q:"ભારતનું બંધારણ ક્યારે અમલમાં આવ્યું?",
+
+o:["15 ઓગસ્ટ 1947","26 જાન્યુઆરી 1950","26 નવેમ્બર 1949","2 ઓક્ટોબર 1950"],
+
+a:1,e:"ભારતનું બંધારણ 26 જાન્યુઆરી 1950ના રોજ અમલમાં આવ્યું."
+
+},
+
+{
+
+q:"ગુજરાતની રાજધાની કઈ છે?",
+
+o:["અમદાવાદ","સુરત","ગાંધીનગર","વડોદરા"],
+
+a:2,e:"ગાંધીનગર ગુજરાતની રાજધાની છે."
+
+},
+
+{
+
+q:"12 × 12 કેટલા થાય?",
+
+o:["124","144","132","154"],
+
+a:1,e:"12 × 12 = 144."
+
+},
+
+{
+
+q:"ભારતના પ્રથમ રાષ્ટ્રપતિ કોણ હતા?",
+
+o:["જવાહરલાલ નહેરુ","ડૉ. રાજેન્દ્ર પ્રસાદ","સરદાર પટેલ","ડૉ. આંબેડકર"],
+
+a:1,e:"ડૉ. રાજેન્દ્ર પ્રસાદ ભારતના પ્રથમ રાષ્ટ્રપતિ હતા."
+
+},
+
+{
+
+q:"ગીરનું જંગલ કયા પ્રાણી માટે પ્રસિદ્ધ છે?",
+
+o:["વાઘ","સિંહ","હાથી","ચિત્તો"],
+
+a:1,e:"ગીર એશિયાઈ સિંહ માટે પ્રસિદ્ધ છે."
+
+}
+
+];
+
+let questions=[...defaultQuestions];
+
+let answers={},marked=new Set(),index=0;
+
+let seconds=600,interval=null,submitted=false;
+
+let history=JSON.parse(localStorage.getItem("examHistory")||"[]");
+
+let student=localStorage.getItem("examStudent")||"";
+
+function show(id){
+
+["login","dashboard","test","result","admin"].forEach(x=>
+
+document.getElementById(x).classList.add("hidden"));
+
+document.getElementById(id).classList.remove("hidden");
+
+}
+
+function login(){
+
+let name=document.getElementById("studentName").value.trim();
+
+let email=document.getElementById("studentEmail").value.trim();
+
+if(!name||!email||!email.includes("@")){
+
+alert("Enter valid name and email");
+
+return;
+
+}
+
+student=name;
+
+localStorage.setItem("examStudent",name);
+
+dashboard();
+
+}
+
+function dashboard(){
+
+document.getElementById("welcome").innerText="Welcome, "+student;
+
+renderHistory();
+
+show("dashboard");
+
+}
+
+function logout(){
+
+student="";
+
+localStorage.removeItem("examStudent");
+
+show("login");
+
+}
+
+function startTest(){
+
+answers={};marked=new Set();index=0;
+
+seconds=600;submitted=false;
+
+document.getElementById("testTitle").innerText=
+
+document.getElementById("exam").value;
+
+show("test");
+
+renderQuestion();
+
+clearInterval(interval);
+
+interval=setInterval(()=>{
+
+seconds--;
+
+let m=Math.floor(seconds/60);
+
+let s=seconds%60;
+
+document.getElementById("timer").innerText=
+
+`${m}:${String(s).padStart(2,"0")}`;
+
+if(seconds<=0)submitTest();
+
+},1000);
+
+}
+
+function renderQuestion(){
+
+let q=questions[index];
+
+document.getElementById("progress").innerText=
+
+`Question ${index+1} of ${questions.length}`;
+
+document.getElementById("question").innerText=q.q;
+
+let html="";
+
+q.o.forEach((op,i)=>{
+
+html+=`<div class="option ${answers[index]===i?"selected":""}"
+
+onclick="choose(${i})">${String.fromCharCode(65+i)}. ${op}</div>`;
+
+});
+
+document.getElementById("options").innerHTML=html;
+
+let palette="";
+
+questions.forEach((q,i)=>{
+
+let color=marked.has(i)?"#d6b7ff":
+
+answers[i]!==undefined?"#a8e6b5":"#ddd";
+
+palette+=`<button style="background:${color};color:#111"
+
+onclick="go(${i})">${i+1}</button>`;
+
+});
+
+document.getElementById("palette").innerHTML=palette;
+
+}
+
+function choose(i){answers[index]=i;renderQuestion()}
+
+function go(i){index=i;renderQuestion()}
+
+function next(){if(index<questions.length-1){index++;renderQuestion()}}
+
+function previous(){if(index>0){index--;renderQuestion()}}
+
+function review(){marked.add(index);next()}
+
+function submitTest(){
+
+if(submitted)return;
+
+if(!confirm("Are you sure you want to submit?"))return;
+
+submitted=true;
+
+clearInterval(interval);
+
+let correct=0,wrong=0,unattempted=0;
+
+questions.forEach((q,i)=>{
+
+if(answers[i]===undefined)unattempted++;
+
+else if(answers[i]===q.a)correct++;
+
+else wrong++;
+
+});
+
+let score=correct-wrong/3;
+
+let result={
+
+date:new Date().toLocaleString(),
+
+exam:document.getElementById("exam").value,
+
+score:score,
+
+correct,wrong,unattempted
+
+};
+
+history.unshift(result);
+
+localStorage.setItem("examHistory",JSON.stringify(history));
+
+document.getElementById("score").innerText=score.toFixed(2)+
+
+" / "+questions.length;
+
+document.getElementById("resultDetails").innerHTML=
+
+`<p>Correct: ${correct}</p>
+
+<p>Incorrect: ${wrong}</p>
+
+<p>Unattempted: ${unattempted}</p>
+
+<p>Negative Marks: ${(wrong/3).toFixed(2)}</p>`;
+
+show("result");
+
+}
+
+function showSolutions(){
+
+let html="<h2>Detailed Solutions</h2>";
+
+questions.forEach((q,i)=>{
+
+let right=answers[i]===q.a;
+
+html+=`<div class="card ${right?"correct":"wrong"}">
+
+<h3>Q${i+1}. ${q.q}</h3>
+
+<p>Your Answer: ${answers[i]===undefined?"Not Attempted":q.o[answers[i]]}</p>
+
+<p>Correct Answer: ${q.o[q.a]}</p>
+
+<p>Explanation: ${q.e}</p>
+
+</div>`;
+
+});
+
+document.getElementById("solutions").innerHTML=html;
+
+}
+
+function renderHistory(){
+
+document.getElementById("history").innerHTML=history.length?
+
+history.map(x=>`<p>${x.exam} – ${x.score.toFixed(2)} marks – ${x.date}</p>`).join("")
+
+:"No tests attempted yet.";
+
+}
+
+function home(){dashboard()}
+
+function showAdmin(){
+
+let pin=prompt("Enter demo admin password");
+
+if(pin==="admin123")show("admin");
+
+else alert("Incorrect password");
+
+}
+
+function addQuestion(){
+
+let q=document.getElementById("newQuestion").value.trim();
+
+let opts=["optA","optB","optC","optD"].map(id=>
+
+document.getElementById(id).value.trim());
+
+let a=Number(document.getElementById("answer").value);
+
+let e=document.getElementById("explanation").value.trim();
+
+if(!q||opts.some(x=>!x)||!e){
+
+alert("Fill all question fields");
+
+return;
+
+}
+
+questions.push({q,o:opts,a,e});
+
+alert("Question added successfully");
+
+["newQuestion","optA","optB","optC","optD","explanation"].forEach(id=>
+
+document.getElementById(id).value="");
+
+}
+
+if(student)dashboard();
+
+</script>
+
+</body>
+
+</html>
